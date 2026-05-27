@@ -10,8 +10,20 @@ import CoreGraphics
 import UIKit
 
 final class BundleImageRepository: ImageRepository {
-    func loadSampleImage() async throws -> CGImage {
-        // TODO: load sample image from asset catalog
-        throw CocoaError(.fileReadNoSuchFile)
+    let sampleNames: [String] = [
+        "IMG_7979",
+        "IMG_6817",
+        "IMG_0402",
+        "IMG_2654"
+    ]
+
+    func loadImage(named name: String) throws -> CGImage {
+        guard let uiImage = UIImage(named: name) else {
+            throw ImageRepositoryError.notFound(name)
+        }
+        guard let cgImage = uiImage.cgImage else {
+            throw ImageRepositoryError.decodingFailed(name)
+        }
+        return cgImage
     }
 }
