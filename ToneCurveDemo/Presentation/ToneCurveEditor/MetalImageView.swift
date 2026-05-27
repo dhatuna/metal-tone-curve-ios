@@ -9,12 +9,62 @@ import SwiftUI
 import MetalKit
 
 struct MetalImageView: UIViewRepresentable {
+    let metal: MetalDevice
+    let renderer: ToneCurveRenderer
+    let inputTexture: MTLTexture?
+    let curve: ToneCurve
+
+    func makeCoordinator() -> Coordinator {
+        Coordinator(renderer: renderer, commandQueue: metal.commandQueue)
+    }
+
     func makeUIView(context: Context) -> MTKView {
-        // TODO: configure MTKView, attach renderer delegate
-        MTKView()
+        let view = MTKView(frame: .zero, device: metal.device)
+        view.delegate = context.coordinator
+        view.framebufferOnly = false
+        view.colorPixelFormat = .rgba8Unorm
+        view.isPaused = true
+        view.enableSetNeedsDisplay = true
+        view.autoResizeDrawable = true
+        view.clearColor = MTLClearColor(red: 0, green: 0, blue: 0, alpha: 1)
+        return view
     }
 
     func updateUIView(_ uiView: MTKView, context: Context) {
-        // TODO: trigger redraw on curve change
+        context.coordinator.inputTexture = inputTexture
+        context.coordinator.curve = curve
+        uiView.setNeedsDisplay()
+    }
+
+    @MainActor
+    final class Coordinator: NSObject, MTKViewDelegate {
+        private let renderer: ToneCurveRenderer
+        private let commandQueue: MTLCommandQueue
+        var inputTexture: MTLTexture?
+        var curve: ToneCurve = .identity()
+
+        init(renderer: ToneCurveRenderer, commandQueue: MTLCommandQueue) {
+            self.renderer = renderer
+            self.commandQueue = commandQueue
+        }
+
+        nonisolated func mtkView(_ view: MTKView, drawableSizeWillChange size: CGSize) {}
+
+        func draw(in view: MTKView) {
+            guard let input = inputTexture,
+                  let drawable = view.currentDrawable,
+                  let commandBuffer = commandQueue.makeCommandBuffer() else {
+                return
+            }
+
+            renderer.encode(
+                commandBuffer: commandBuffer,
+                input: input,
+                curve: curve,
+                output: drawable.texture
+            )
+            commandBuffer.present(drawable)
+            commandBuffer.commit()
+        }
     }
 }

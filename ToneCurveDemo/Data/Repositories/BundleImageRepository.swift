@@ -10,6 +10,8 @@ import CoreGraphics
 import UIKit
 
 final class BundleImageRepository: ImageRepository {
+    private let maxDimension: CGFloat = 2048
+
     let sampleNames: [String] = [
         "IMG_7979",
         "IMG_6817",
@@ -21,7 +23,9 @@ final class BundleImageRepository: ImageRepository {
         guard let uiImage = UIImage(named: name) else {
             throw ImageRepositoryError.notFound(name)
         }
-        guard let cgImage = uiImage.cgImage else {
+        let target = CGSize(width: maxDimension, height: maxDimension)
+        let prepared = uiImage.preparingThumbnail(of: target) ?? uiImage
+        guard let cgImage = prepared.cgImage else {
             throw ImageRepositoryError.decodingFailed(name)
         }
         return cgImage

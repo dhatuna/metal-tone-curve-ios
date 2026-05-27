@@ -11,7 +11,41 @@ struct ToneCurveEditorView: View {
     @StateObject var viewModel: ToneCurveEditorViewModel
 
     var body: some View {
-        // TODO: image preview + draggable curve canvas
-        Text("Tone Curve Editor")
+        VStack(spacing: 16) {
+            MetalImageView(
+                metal: viewModel.metal,
+                renderer: viewModel.renderer,
+                inputTexture: viewModel.inputTexture,
+                curve: viewModel.curve
+            )
+            .aspectRatio(viewModel.imageAspectRatio, contentMode: .fit)
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .background(Color.black)
+
+            Picker("Sample", selection: $viewModel.selectedSampleName) {
+                ForEach(Array(viewModel.availableSamples.enumerated()), id: \.element) { idx, name in
+                    Text("Sample \(idx + 1)").tag(name)
+                }
+            }
+            .pickerStyle(.segmented)
+            .padding(.horizontal)
+
+            CurveCanvas(curve: $viewModel.curve, evaluator: viewModel.evaluator)
+                .frame(height: 260)
+                .padding(.horizontal)
+
+            HStack {
+                Button("Reset") { viewModel.resetCurve() }
+                Spacer()
+            }
+            .padding(.horizontal)
+        }
+        .padding(.vertical)
+        .task {
+            viewModel.loadSelectedSample()
+        }
+        .onChange(of: viewModel.selectedSampleName) {
+            viewModel.loadSelectedSample()
+        }
     }
 }

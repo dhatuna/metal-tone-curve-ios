@@ -13,7 +13,9 @@ struct ContentView: View {
     var body: some View {
         ToneCurveEditorView(
             viewModel: ToneCurveEditorViewModel(
+                metal: dependencies.metal,
                 renderer: dependencies.renderer,
+                evaluator: dependencies.evaluator,
                 imageRepository: dependencies.imageRepository,
                 initialCurve: .identity()
             )

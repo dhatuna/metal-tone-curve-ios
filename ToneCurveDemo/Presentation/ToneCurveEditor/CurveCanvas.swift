@@ -1,0 +1,99 @@
+//
+//  CurveCanvas.swift
+//  ToneCurveDemo
+//
+//  Created by jk on 5/26/26.
+//
+
+import SwiftUI
+
+struct CurveCanvas: View {
+    @Binding var curve: ToneCurve
+    let evaluator: EvaluateCurveUseCase
+
+    private let coordinateSpace = "curveCanvas"
+    private let handleSize: CGFloat = 22
+
+    var body: some View {
+        GeometryReader { geo in
+            let side = min(geo.size.width, geo.size.height)
+            ZStack {
+                background(side: side)
+                referenceDiagonal(side: side)
+                curvePath(side: side)
+                handles(side: side)
+            }
+            .frame(width: side, height: side)
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .center)
+            .coordinateSpace(name: coordinateSpace)
+        }
+    }
+
+    private func background(side: CGFloat) -> some View {
+        ZStack {
+            Color.black.opacity(0.03)
+            Path { path in
+                for i in 1..<4 {
+                    let v = CGFloat(i) / 4 * side
+                    path.move(to: CGPoint(x: v, y: 0))
+                    path.addLine(to: CGPoint(x: v, y: side))
+                    path.move(to: CGPoint(x: 0, y: v))
+                    path.addLine(to: CGPoint(x: side, y: v))
+                }
+            }
+            .stroke(Color.gray.opacity(0.25), lineWidth: 0.5)
+        }
+        .frame(width: side, height: side)
+    }
+
+    private func referenceDiagonal(side: CGFloat) -> some View {
+        Path { path in
+            path.move(to: CGPoint(x: 0, y: side))
+            path.addLine(to: CGPoint(x: side, y: 0))
+        }
+        .stroke(Color.gray.opacity(0.4), style: StrokeStyle(lineWidth: 0.5, dash: [3, 3]))
+    }
+
+    private func curvePath(side: CGFloat) -> some View {
+        Path { path in
+            let steps = 128
+            for i in 0...steps {
+                let x = Double(i) / Double(steps)
+                let y = evaluator.evaluate(curve, at: x)
+                let p = pointInCanvas(input: x, output: y, side: side)
+                if i == 0 {
+                    path.move(to: p)
+                } else {
+                    path.addLine(to: p)
+                }
+            }
+        }
+        .stroke(Color.accentColor, lineWidth: 2)
+    }
+
+    private func handles(side: CGFloat) -> some View {
+        ForEach(curve.points) { point in
+            Circle()
+                .strokeBorder(Color.accentColor, lineWidth: 2)
+                .background(Circle().fill(Color.white))
+                .frame(width: handleSize, height: handleSize)
+                .position(pointInCanvas(input: point.input, output: point.output, side: side))
+                .gesture(dragGesture(for: point.id, side: side))
+        }
+    }
+
+    private func dragGesture(for id: UUID, side: CGFloat) -> some Gesture {
+        DragGesture(coordinateSpace: .named(coordinateSpace))
+            .onChanged { value in
+                guard let idx = curve.points.firstIndex(where: { $0.id == id }) else { return }
+                let newInput = max(0, min(1, value.location.x / side))
+                let newOutput = max(0, min(1, 1 - value.location.y / side))
+                curve.points[idx].input = newInput
+                curve.points[idx].output = newOutput
+            }
+    }
+
+    private func pointInCanvas(input: Double, output: Double, side: CGFloat) -> CGPoint {
+        CGPoint(x: CGFloat(input) * side, y: (1 - CGFloat(output)) * side)
+    }
+}
