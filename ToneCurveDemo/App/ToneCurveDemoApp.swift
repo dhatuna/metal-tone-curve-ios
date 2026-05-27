@@ -9,9 +9,11 @@ import SwiftUI
 
 @main
 struct ToneCurveDemoApp: App {
+    @StateObject private var dependencies = AppDependencies()
+
     var body: some Scene {
         WindowGroup {
-            ContentView()
+            ContentView(dependencies: dependencies)
         }
     }
 }

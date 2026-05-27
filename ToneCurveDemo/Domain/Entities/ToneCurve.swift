@@ -1,0 +1,23 @@
+//
+//  ToneCurve.swift
+//  ToneCurveDemo
+//
+//  Created by jk on 5/26/26.
+//
+
+import Foundation
+
+struct ToneCurve: Equatable {
+    var channel: CurveChannel
+    var points: [ControlPoint]
+
+    static func identity(channel: CurveChannel = .rgb) -> ToneCurve {
+        ToneCurve(
+            channel: channel,
+            points: [
+                ControlPoint(input: 0, output: 0),
+                ControlPoint(input: 1, output: 1)
+            ]
+        )
+    }
+}
