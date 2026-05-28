@@ -8,6 +8,8 @@ to a Metal compute shader through a Clean Architecture layout.
 - RGB master curve plus independent R / G / B curves, composed master → per-channel.
 - Tap empty canvas to add a control point, drag to move, double-tap to remove. Endpoints are X-locked at 0 and 1.
 - Press and hold the preview to flip back to the original image.
+- Toggle between compute and fragment Metal pipelines with a live frame-time readout (`MTLCommandBuffer.gpuStartTime/gpuEndTime`, smoothed by EMA).
+- Display P3 color space honored at the drawable on P3-capable screens.
 - Four bundled sample photos to test against (skin, sky, mid-tones).
 
 ## How it's put together
@@ -43,9 +45,14 @@ fall out of the existing pipeline without changing the kernel. CPU-side
 LUT generation composes `red(master(x))`, `green(master(x))`,
 `blue(master(x))` into the R/G/B columns.
 
-**Compute, not CIFilter.** `CIToneCurve` is capped at five control
-points; the compute pipeline lets the user add as many as they want and
-gives explicit control over the texture format and color path.
+**Both Metal pipelines, toggleable.** Compute (`MTLComputePipelineState`)
+and fragment (`MTLRenderPipelineState` with a `vertex_id`-driven
+fullscreen quad) implementations share the same 1D LUT and shader math,
+so the only variable is the pipeline kind. The frame-time overlay shows
+`gpuEndTime - gpuStartTime` for the active path, which lets us compare
+the two on the same workload and device. `CIToneCurve` was passed over
+because it caps at five control points; this design lets the user add
+arbitrarily many and keeps the texture format and color path explicit.
 
 **Off-main image loading.** A 48 MP JPG decode at the top of the call
 stack would block the editor on every sample switch, so the repository

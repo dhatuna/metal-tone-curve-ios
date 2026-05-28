@@ -14,9 +14,12 @@ struct ToneCurveEditorView: View {
         VStack(spacing: 16) {
             MetalImageView(
                 metal: viewModel.metal,
-                renderer: viewModel.renderer,
+                computeRenderer: viewModel.computeRenderer,
+                fragmentRenderer: viewModel.fragmentRenderer,
+                pipelineMode: viewModel.pipelineMode,
                 inputTexture: viewModel.inputTexture,
-                curves: viewModel.effectiveCurves
+                curves: viewModel.effectiveCurves,
+                onFrameTime: { viewModel.recordFrameTime($0) }
             )
             .aspectRatio(viewModel.imageAspectRatio, contentMode: .fit)
             .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -32,6 +35,15 @@ struct ToneCurveEditorView: View {
                         .padding(12)
                 }
             }
+            .overlay(alignment: .topTrailing) {
+                Text(String(format: "%.2f ms", viewModel.frameTimeMs))
+                    .font(.caption.monospaced())
+                    .foregroundStyle(.white)
+                    .padding(.horizontal, 8)
+                    .padding(.vertical, 4)
+                    .background(.ultraThinMaterial, in: Capsule())
+                    .padding(12)
+            }
             .onLongPressGesture(
                 minimumDuration: 0,
                 maximumDistance: .infinity,
@@ -40,6 +52,14 @@ struct ToneCurveEditorView: View {
                     viewModel.isComparingOriginal = isPressing
                 }
             )
+
+            Picker("Pipeline", selection: $viewModel.pipelineMode) {
+                ForEach(PipelineMode.allCases) { mode in
+                    Text(mode.displayName).tag(mode)
+                }
+            }
+            .pickerStyle(.segmented)
+            .padding(.horizontal)
 
             Picker("Sample", selection: $viewModel.selectedSampleName) {
                 ForEach(Array(viewModel.availableSamples.enumerated()), id: \.element) { idx, name in
@@ -59,7 +79,7 @@ struct ToneCurveEditorView: View {
             .padding(.horizontal)
 
             CurveCanvas(curve: viewModel.activeCurveBinding, evaluator: viewModel.evaluator)
-                .frame(height: 260)
+                .frame(height: 240)
                 .padding(.horizontal)
 
             HStack {

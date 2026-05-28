@@ -13,7 +13,8 @@ final class AppDependencies: ObservableObject {
     let metal: MetalDevice
     let evaluator: EvaluateCurveUseCase
     let lutGenerator: GenerateLUTUseCase
-    let renderer: ToneCurveRenderer
+    let computeRenderer: ToneCurveRenderer
+    let fragmentRenderer: ToneCurveFragmentRenderer
     let imageRepository: ImageRepository
 
     init() {
@@ -24,7 +25,8 @@ final class AppDependencies: ObservableObject {
         self.metal = metal
         self.evaluator = evaluator
         self.lutGenerator = lutGenerator
-        self.renderer = ToneCurveRenderer(metal: metal, generateLUT: lutGenerator)
+        self.computeRenderer = ToneCurveRenderer(metal: metal, generateLUT: lutGenerator)
+        self.fragmentRenderer = ToneCurveFragmentRenderer(metal: metal, generateLUT: lutGenerator)
         self.imageRepository = BundleImageRepository()
     }
 }

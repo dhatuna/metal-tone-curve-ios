@@ -10,12 +10,19 @@ import MetalKit
 
 struct MetalImageView: UIViewRepresentable {
     let metal: MetalDevice
-    let renderer: ToneCurveRenderer
+    let computeRenderer: ToneCurveRenderer
+    let fragmentRenderer: ToneCurveFragmentRenderer
+    let pipelineMode: PipelineMode
     let inputTexture: MTLTexture?
     let curves: CurveSet
+    let onFrameTime: (Double) -> Void
 
     func makeCoordinator() -> Coordinator {
-        Coordinator(renderer: renderer, commandQueue: metal.commandQueue)
+        Coordinator(
+            computeRenderer: computeRenderer,
+            fragmentRenderer: fragmentRenderer,
+            commandQueue: metal.commandQueue
+        )
     }
 
     func makeUIView(context: Context) -> MTKView {
@@ -34,18 +41,28 @@ struct MetalImageView: UIViewRepresentable {
     func updateUIView(_ uiView: MTKView, context: Context) {
         context.coordinator.inputTexture = inputTexture
         context.coordinator.curves = curves
+        context.coordinator.pipelineMode = pipelineMode
+        context.coordinator.onFrameTime = onFrameTime
         uiView.setNeedsDisplay()
     }
 
     @MainActor
     final class Coordinator: NSObject, MTKViewDelegate {
-        private let renderer: ToneCurveRenderer
+        private let computeRenderer: ToneCurveRenderer
+        private let fragmentRenderer: ToneCurveFragmentRenderer
         private let commandQueue: MTLCommandQueue
         var inputTexture: MTLTexture?
         var curves: CurveSet = .identity
+        var pipelineMode: PipelineMode = .compute
+        var onFrameTime: ((Double) -> Void)?
 
-        init(renderer: ToneCurveRenderer, commandQueue: MTLCommandQueue) {
-            self.renderer = renderer
+        init(
+            computeRenderer: ToneCurveRenderer,
+            fragmentRenderer: ToneCurveFragmentRenderer,
+            commandQueue: MTLCommandQueue
+        ) {
+            self.computeRenderer = computeRenderer
+            self.fragmentRenderer = fragmentRenderer
             self.commandQueue = commandQueue
         }
 
@@ -58,12 +75,31 @@ struct MetalImageView: UIViewRepresentable {
                 return
             }
 
-            renderer.encode(
-                commandBuffer: commandBuffer,
-                input: input,
-                curves: curves,
-                output: drawable.texture
-            )
+            switch pipelineMode {
+            case .compute:
+                computeRenderer.encode(
+                    commandBuffer: commandBuffer,
+                    input: input,
+                    curves: curves,
+                    output: drawable.texture
+                )
+            case .fragment:
+                fragmentRenderer.encode(
+                    commandBuffer: commandBuffer,
+                    input: input,
+                    curves: curves,
+                    output: drawable.texture
+                )
+            }
+
+            let callback = onFrameTime
+            commandBuffer.addCompletedHandler { buf in
+                let ms = (buf.gpuEndTime - buf.gpuStartTime) * 1000
+                DispatchQueue.main.async {
+                    callback?(ms)
+                }
+            }
+
             commandBuffer.present(drawable)
             commandBuffer.commit()
         }

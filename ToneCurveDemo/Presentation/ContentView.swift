@@ -14,7 +14,8 @@ struct ContentView: View {
         ToneCurveEditorView(
             viewModel: ToneCurveEditorViewModel(
                 metal: dependencies.metal,
-                renderer: dependencies.renderer,
+                computeRenderer: dependencies.computeRenderer,
+                fragmentRenderer: dependencies.fragmentRenderer,
                 evaluator: dependencies.evaluator,
                 imageRepository: dependencies.imageRepository
             )

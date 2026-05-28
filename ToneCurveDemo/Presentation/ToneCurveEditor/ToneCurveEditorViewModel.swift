@@ -18,13 +18,16 @@ final class ToneCurveEditorViewModel: ObservableObject {
     @Published var selectedSampleName: String
     @Published private(set) var inputTexture: MTLTexture?
     @Published var isComparingOriginal: Bool = false
+    @Published var pipelineMode: PipelineMode = .compute
+    @Published private(set) var frameTimeMs: Double = 0
 
     var effectiveCurves: CurveSet {
         isComparingOriginal ? .identity : curves
     }
 
     let metal: MetalDevice
-    let renderer: ToneCurveRenderer
+    let computeRenderer: ToneCurveRenderer
+    let fragmentRenderer: ToneCurveFragmentRenderer
     let evaluator: EvaluateCurveUseCase
     let availableSamples: [String]
 
@@ -33,13 +36,15 @@ final class ToneCurveEditorViewModel: ObservableObject {
 
     init(
         metal: MetalDevice,
-        renderer: ToneCurveRenderer,
+        computeRenderer: ToneCurveRenderer,
+        fragmentRenderer: ToneCurveFragmentRenderer,
         evaluator: EvaluateCurveUseCase,
         imageRepository: ImageRepository,
         initialCurves: CurveSet = .identity
     ) {
         self.metal = metal
-        self.renderer = renderer
+        self.computeRenderer = computeRenderer
+        self.fragmentRenderer = fragmentRenderer
         self.evaluator = evaluator
         self.imageRepository = imageRepository
         self.curves = initialCurves
@@ -84,5 +89,9 @@ final class ToneCurveEditorViewModel: ObservableObject {
 
     func resetActiveChannel() {
         curves[activeChannel] = .identity(channel: activeChannel)
+    }
+
+    func recordFrameTime(_ ms: Double) {
+        frameTimeMs = frameTimeMs == 0 ? ms : frameTimeMs * 0.9 + ms * 0.1
     }
 }
