@@ -3,6 +3,10 @@
 A small iOS tone curve editor showing how to wire a SwiftUI curve canvas
 to a Metal compute shader through a Clean Architecture layout.
 
+## Demo
+
+Recorded on iPhone 12 — [DEMO.mp4](DEMO.mp4) (about 2 min).
+
 ## What it does
 
 - RGB master curve plus independent R / G / B curves, composed master → per-channel.
