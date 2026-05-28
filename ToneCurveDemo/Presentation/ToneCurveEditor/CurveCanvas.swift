@@ -11,6 +11,8 @@ struct CurveCanvas: View {
     @Binding var curve: ToneCurve
     let evaluator: EvaluateCurveUseCase
 
+    @State private var dragStart: [UUID: ControlPoint] = [:]
+
     private let coordinateSpace = "curveCanvas"
     private let handleSize: CGFloat = 22
 
@@ -86,10 +88,19 @@ struct CurveCanvas: View {
         DragGesture(coordinateSpace: .named(coordinateSpace))
             .onChanged { value in
                 guard let idx = curve.points.firstIndex(where: { $0.id == id }) else { return }
-                let newInput = max(0, min(1, value.location.x / side))
-                let newOutput = max(0, min(1, 1 - value.location.y / side))
-                curve.points[idx].input = newInput
-                curve.points[idx].output = newOutput
+                let start = dragStart[id] ?? curve.points[idx]
+                if dragStart[id] == nil { dragStart[id] = start }
+
+                let dx = Double(value.translation.width / side)
+                let dy = Double(value.translation.height / side)
+
+                if !start.isEndpoint {
+                    curve.points[idx].input = max(0, min(1, start.input + dx))
+                }
+                curve.points[idx].output = max(0, min(1, start.output - dy))
+            }
+            .onEnded { _ in
+                dragStart[id] = nil
             }
     }
 

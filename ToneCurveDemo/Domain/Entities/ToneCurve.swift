@@ -15,8 +15,8 @@ struct ToneCurve: Equatable {
         ToneCurve(
             channel: channel,
             points: [
-                ControlPoint(input: 0, output: 0),
-                ControlPoint(input: 1, output: 1)
+                ControlPoint(input: 0, output: 0, isEndpoint: true),
+                ControlPoint(input: 1, output: 1, isEndpoint: true)
             ]
         )
     }

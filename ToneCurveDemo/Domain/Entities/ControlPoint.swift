@@ -11,10 +11,12 @@ struct ControlPoint: Equatable, Identifiable {
     let id: UUID
     var input: Double
     var output: Double
+    let isEndpoint: Bool
 
-    init(id: UUID = UUID(), input: Double, output: Double) {
+    init(id: UUID = UUID(), input: Double, output: Double, isEndpoint: Bool = false) {
         self.id = id
         self.input = input
         self.output = output
+        self.isEndpoint = isEndpoint
     }
 }
