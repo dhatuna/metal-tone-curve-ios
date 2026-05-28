@@ -7,10 +7,9 @@
 
 import Foundation
 
-enum CurveChannel: CaseIterable {
+nonisolated enum CurveChannel: CaseIterable {
     case rgb
     case red
     case green
     case blue
-    case luma
 }

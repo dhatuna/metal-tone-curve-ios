@@ -7,6 +7,6 @@
 
 import Foundation
 
-protocol GenerateLUTUseCase {
-    func generate(from curve: ToneCurve, size: Int) -> [Float]
+nonisolated protocol GenerateLUTUseCase {
+    func generateRGBA(from set: CurveSet, size: Int) -> [Float]
 }

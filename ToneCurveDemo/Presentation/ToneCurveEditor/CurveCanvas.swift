@@ -16,6 +16,15 @@ struct CurveCanvas: View {
     private let coordinateSpace = "curveCanvas"
     private let handleSize: CGFloat = 22
 
+    private var tint: Color {
+        switch curve.channel {
+        case .rgb: return .primary
+        case .red: return .red
+        case .green: return .green
+        case .blue: return .blue
+        }
+    }
+
     var body: some View {
         GeometryReader { geo in
             let side = min(geo.size.width, geo.size.height)
@@ -74,13 +83,13 @@ struct CurveCanvas: View {
                 }
             }
         }
-        .stroke(Color.accentColor, lineWidth: 2)
+        .stroke(tint, lineWidth: 2)
     }
 
     private func handles(side: CGFloat) -> some View {
         ForEach(curve.points) { point in
             Circle()
-                .strokeBorder(Color.accentColor, lineWidth: 2)
+                .strokeBorder(tint, lineWidth: 2)
                 .background(Circle().fill(Color.white))
                 .frame(width: handleSize, height: handleSize)
                 .position(pointInCanvas(input: point.input, output: point.output, side: side))

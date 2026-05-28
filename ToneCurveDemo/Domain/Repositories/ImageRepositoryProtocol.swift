@@ -8,12 +8,12 @@
 import Foundation
 import CoreGraphics
 
-protocol ImageRepository: Sendable {
+nonisolated protocol ImageRepository: Sendable {
     var sampleNames: [String] { get }
     func loadImage(named: String) throws -> CGImage
 }
 
-enum ImageRepositoryError: Error {
+nonisolated enum ImageRepositoryError: Error {
     case notFound(String)
     case decodingFailed(String)
 }

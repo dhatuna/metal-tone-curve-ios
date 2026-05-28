@@ -7,6 +7,6 @@
 
 import Foundation
 
-protocol EvaluateCurveUseCase {
+nonisolated protocol EvaluateCurveUseCase {
     func evaluate(_ curve: ToneCurve, at x: Double) -> Double
 }

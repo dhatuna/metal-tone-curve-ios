@@ -16,7 +16,7 @@ struct ToneCurveEditorView: View {
                 metal: viewModel.metal,
                 renderer: viewModel.renderer,
                 inputTexture: viewModel.inputTexture,
-                curve: viewModel.effectiveCurve
+                curves: viewModel.effectiveCurves
             )
             .aspectRatio(viewModel.imageAspectRatio, contentMode: .fit)
             .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -49,12 +49,23 @@ struct ToneCurveEditorView: View {
             .pickerStyle(.segmented)
             .padding(.horizontal)
 
-            CurveCanvas(curve: $viewModel.curve, evaluator: viewModel.evaluator)
+            Picker("Channel", selection: $viewModel.activeChannel) {
+                Text("RGB").tag(CurveChannel.rgb)
+                Text("R").tag(CurveChannel.red)
+                Text("G").tag(CurveChannel.green)
+                Text("B").tag(CurveChannel.blue)
+            }
+            .pickerStyle(.segmented)
+            .padding(.horizontal)
+
+            CurveCanvas(curve: viewModel.activeCurveBinding, evaluator: viewModel.evaluator)
                 .frame(height: 260)
                 .padding(.horizontal)
 
             HStack {
-                Button("Reset") { viewModel.resetCurve() }
+                Button("Reset \(channelLabel(viewModel.activeChannel))") {
+                    viewModel.resetActiveChannel()
+                }
                 Spacer()
             }
             .padding(.horizontal)
@@ -65,6 +76,15 @@ struct ToneCurveEditorView: View {
         }
         .onChange(of: viewModel.selectedSampleName) {
             Task { await viewModel.loadSelectedSample() }
+        }
+    }
+
+    private func channelLabel(_ channel: CurveChannel) -> String {
+        switch channel {
+        case .rgb: return "RGB"
+        case .red: return "R"
+        case .green: return "G"
+        case .blue: return "B"
         }
     }
 }

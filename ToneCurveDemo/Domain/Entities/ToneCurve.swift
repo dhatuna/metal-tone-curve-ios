@@ -7,7 +7,7 @@
 
 import Foundation
 
-struct ToneCurve: Equatable {
+nonisolated struct ToneCurve: Equatable {
     var channel: CurveChannel
     var points: [ControlPoint]
 

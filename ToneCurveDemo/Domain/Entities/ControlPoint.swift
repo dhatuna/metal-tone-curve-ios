@@ -7,7 +7,7 @@
 
 import Foundation
 
-struct ControlPoint: Equatable, Identifiable {
+nonisolated struct ControlPoint: Equatable, Identifiable {
     let id: UUID
     var input: Double
     var output: Double

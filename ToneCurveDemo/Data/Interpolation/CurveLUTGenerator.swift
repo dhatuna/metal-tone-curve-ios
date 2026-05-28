@@ -7,14 +7,20 @@
 
 import Foundation
 
-struct CurveLUTGenerator: GenerateLUTUseCase {
+nonisolated struct CurveLUTGenerator: GenerateLUTUseCase {
     let evaluator: EvaluateCurveUseCase
 
-    func generate(from curve: ToneCurve, size: Int) -> [Float] {
+    func generateRGBA(from set: CurveSet, size: Int) -> [Float] {
         guard size > 1 else { return [] }
-        return (0..<size).map { i in
+        var rgba = [Float](repeating: 0, count: size * 4)
+        for i in 0..<size {
             let x = Double(i) / Double(size - 1)
-            return Float(evaluator.evaluate(curve, at: x))
+            let m = evaluator.evaluate(set.master, at: x)
+            rgba[i * 4 + 0] = Float(evaluator.evaluate(set.red, at: m))
+            rgba[i * 4 + 1] = Float(evaluator.evaluate(set.green, at: m))
+            rgba[i * 4 + 2] = Float(evaluator.evaluate(set.blue, at: m))
+            rgba[i * 4 + 3] = 1
         }
+        return rgba
     }
 }

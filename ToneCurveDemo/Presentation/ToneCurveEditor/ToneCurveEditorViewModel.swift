@@ -6,19 +6,21 @@
 //
 
 import Foundation
+import SwiftUI
 import Combine
 import Metal
 import MetalKit
 
 @MainActor
 final class ToneCurveEditorViewModel: ObservableObject {
-    @Published var curve: ToneCurve
+    @Published var curves: CurveSet
+    @Published var activeChannel: CurveChannel = .rgb
     @Published var selectedSampleName: String
     @Published private(set) var inputTexture: MTLTexture?
     @Published var isComparingOriginal: Bool = false
 
-    var effectiveCurve: ToneCurve {
-        isComparingOriginal ? .identity(channel: curve.channel) : curve
+    var effectiveCurves: CurveSet {
+        isComparingOriginal ? .identity : curves
     }
 
     let metal: MetalDevice
@@ -34,13 +36,13 @@ final class ToneCurveEditorViewModel: ObservableObject {
         renderer: ToneCurveRenderer,
         evaluator: EvaluateCurveUseCase,
         imageRepository: ImageRepository,
-        initialCurve: ToneCurve
+        initialCurves: CurveSet = .identity
     ) {
         self.metal = metal
         self.renderer = renderer
         self.evaluator = evaluator
         self.imageRepository = imageRepository
-        self.curve = initialCurve
+        self.curves = initialCurves
         self.availableSamples = imageRepository.sampleNames
         self.selectedSampleName = imageRepository.sampleNames.first ?? ""
         self.textureLoader = MTKTextureLoader(device: metal.device)
@@ -49,6 +51,13 @@ final class ToneCurveEditorViewModel: ObservableObject {
     var imageAspectRatio: CGFloat {
         guard let t = inputTexture, t.height > 0 else { return 1 }
         return CGFloat(t.width) / CGFloat(t.height)
+    }
+
+    var activeCurveBinding: Binding<ToneCurve> {
+        Binding(
+            get: { self.curves[self.activeChannel] },
+            set: { self.curves[self.activeChannel] = $0 }
+        )
     }
 
     func loadSelectedSample() async {
@@ -73,7 +82,7 @@ final class ToneCurveEditorViewModel: ObservableObject {
         }
     }
 
-    func resetCurve() {
-        curve = .identity(channel: curve.channel)
+    func resetActiveChannel() {
+        curves[activeChannel] = .identity(channel: activeChannel)
     }
 }

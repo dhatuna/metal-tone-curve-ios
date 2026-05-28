@@ -7,7 +7,7 @@
 
 import Foundation
 
-struct MonotoneCubicInterpolator: EvaluateCurveUseCase {
+nonisolated struct MonotoneCubicInterpolator: EvaluateCurveUseCase {
     func evaluate(_ curve: ToneCurve, at x: Double) -> Double {
         let sorted = curve.points.sorted { $0.input < $1.input }
 

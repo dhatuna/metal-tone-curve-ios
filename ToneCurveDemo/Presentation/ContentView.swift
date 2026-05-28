@@ -16,8 +16,7 @@ struct ContentView: View {
                 metal: dependencies.metal,
                 renderer: dependencies.renderer,
                 evaluator: dependencies.evaluator,
-                imageRepository: dependencies.imageRepository,
-                initialCurve: .identity()
+                imageRepository: dependencies.imageRepository
             )
         )
     }

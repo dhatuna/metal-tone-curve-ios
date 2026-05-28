@@ -30,10 +30,10 @@ final class ToneCurveRenderer {
     func encode(
         commandBuffer: MTLCommandBuffer,
         input: MTLTexture,
-        curve: ToneCurve,
+        curves: CurveSet,
         output: MTLTexture
     ) {
-        let lut = makeLUTTexture(for: curve)
+        let lut = makeLUTTexture(for: curves)
 
         guard let encoder = commandBuffer.makeComputeCommandEncoder() else { return }
         encoder.setComputePipelineState(pipelineState)
@@ -53,16 +53,8 @@ final class ToneCurveRenderer {
         encoder.endEncoding()
     }
 
-    private func makeLUTTexture(for curve: ToneCurve) -> MTLTexture {
-        let values = generateLUT.generate(from: curve, size: lutSize)
-        var rgba = [Float](repeating: 0, count: lutSize * 4)
-        for i in 0..<lutSize {
-            let v = i < values.count ? values[i] : Float(i) / Float(max(lutSize - 1, 1))
-            rgba[i * 4 + 0] = v
-            rgba[i * 4 + 1] = v
-            rgba[i * 4 + 2] = v
-            rgba[i * 4 + 3] = 1
-        }
+    private func makeLUTTexture(for curves: CurveSet) -> MTLTexture {
+        let rgba = generateLUT.generateRGBA(from: curves, size: lutSize)
 
         let descriptor = MTLTextureDescriptor()
         descriptor.textureType = .type1D

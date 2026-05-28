@@ -12,7 +12,7 @@ struct MetalImageView: UIViewRepresentable {
     let metal: MetalDevice
     let renderer: ToneCurveRenderer
     let inputTexture: MTLTexture?
-    let curve: ToneCurve
+    let curves: CurveSet
 
     func makeCoordinator() -> Coordinator {
         Coordinator(renderer: renderer, commandQueue: metal.commandQueue)
@@ -32,7 +32,7 @@ struct MetalImageView: UIViewRepresentable {
 
     func updateUIView(_ uiView: MTKView, context: Context) {
         context.coordinator.inputTexture = inputTexture
-        context.coordinator.curve = curve
+        context.coordinator.curves = curves
         uiView.setNeedsDisplay()
     }
 
@@ -41,7 +41,7 @@ struct MetalImageView: UIViewRepresentable {
         private let renderer: ToneCurveRenderer
         private let commandQueue: MTLCommandQueue
         var inputTexture: MTLTexture?
-        var curve: ToneCurve = .identity()
+        var curves: CurveSet = .identity
 
         init(renderer: ToneCurveRenderer, commandQueue: MTLCommandQueue) {
             self.renderer = renderer
@@ -60,7 +60,7 @@ struct MetalImageView: UIViewRepresentable {
             renderer.encode(
                 commandBuffer: commandBuffer,
                 input: input,
-                curve: curve,
+                curves: curves,
                 output: drawable.texture
             )
             commandBuffer.present(drawable)
