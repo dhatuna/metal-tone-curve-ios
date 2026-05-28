@@ -15,6 +15,11 @@ final class ToneCurveEditorViewModel: ObservableObject {
     @Published var curve: ToneCurve
     @Published var selectedSampleName: String
     @Published private(set) var inputTexture: MTLTexture?
+    @Published var isComparingOriginal: Bool = false
+
+    var effectiveCurve: ToneCurve {
+        isComparingOriginal ? .identity(channel: curve.channel) : curve
+    }
 
     let metal: MetalDevice
     let renderer: ToneCurveRenderer

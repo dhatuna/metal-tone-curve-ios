@@ -16,11 +16,30 @@ struct ToneCurveEditorView: View {
                 metal: viewModel.metal,
                 renderer: viewModel.renderer,
                 inputTexture: viewModel.inputTexture,
-                curve: viewModel.curve
+                curve: viewModel.effectiveCurve
             )
             .aspectRatio(viewModel.imageAspectRatio, contentMode: .fit)
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .background(Color.black)
+            .overlay(alignment: .topLeading) {
+                if viewModel.isComparingOriginal {
+                    Text("ORIGINAL")
+                        .font(.caption.weight(.semibold))
+                        .foregroundStyle(.white)
+                        .padding(.horizontal, 8)
+                        .padding(.vertical, 4)
+                        .background(.ultraThinMaterial, in: Capsule())
+                        .padding(12)
+                }
+            }
+            .onLongPressGesture(
+                minimumDuration: 0,
+                maximumDistance: .infinity,
+                perform: {},
+                onPressingChanged: { isPressing in
+                    viewModel.isComparingOriginal = isPressing
+                }
+            )
 
             Picker("Sample", selection: $viewModel.selectedSampleName) {
                 ForEach(Array(viewModel.availableSamples.enumerated()), id: \.element) { idx, name in
