@@ -42,10 +42,10 @@ struct ToneCurveEditorView: View {
         }
         .padding(.vertical)
         .task {
-            viewModel.loadSelectedSample()
+            await viewModel.loadSelectedSample()
         }
         .onChange(of: viewModel.selectedSampleName) {
-            viewModel.loadSelectedSample()
+            Task { await viewModel.loadSelectedSample() }
         }
     }
 }

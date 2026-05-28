@@ -8,7 +8,7 @@
 import Foundation
 import CoreGraphics
 
-protocol ImageRepository {
+protocol ImageRepository: Sendable {
     var sampleNames: [String] { get }
     func loadImage(named: String) throws -> CGImage
 }

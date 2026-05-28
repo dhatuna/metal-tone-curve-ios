@@ -46,10 +46,14 @@ final class ToneCurveEditorViewModel: ObservableObject {
         return CGFloat(t.width) / CGFloat(t.height)
     }
 
-    func loadSelectedSample() {
+    func loadSelectedSample() async {
+        let name = selectedSampleName
         do {
-            let cgImage = try imageRepository.loadImage(named: selectedSampleName)
-            let texture = try textureLoader.newTexture(
+            let cgImage = try await Task.detached(priority: .userInitiated) { [repo = imageRepository] in
+                try repo.loadImage(named: name)
+            }.value
+
+            let texture = try await textureLoader.newTexture(
                 cgImage: cgImage,
                 options: [
                     .SRGB: NSNumber(value: false),
@@ -57,9 +61,10 @@ final class ToneCurveEditorViewModel: ObservableObject {
                     .textureStorageMode: NSNumber(value: MTLStorageMode.shared.rawValue)
                 ]
             )
+            guard name == selectedSampleName else { return }
             self.inputTexture = texture
         } catch {
-            print("Failed to load \(selectedSampleName): \(error)")
+            print("Failed to load \(name): \(error)")
         }
     }
 
