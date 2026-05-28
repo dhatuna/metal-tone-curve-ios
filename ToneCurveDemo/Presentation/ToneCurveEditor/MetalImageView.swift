@@ -27,6 +27,7 @@ struct MetalImageView: UIViewRepresentable {
         view.enableSetNeedsDisplay = true
         view.autoResizeDrawable = true
         view.clearColor = MTLClearColor(red: 0, green: 0, blue: 0, alpha: 1)
+        (view.layer as? CAMetalLayer)?.colorspace = CGColorSpace(name: CGColorSpace.displayP3)
         return view
     }
 
