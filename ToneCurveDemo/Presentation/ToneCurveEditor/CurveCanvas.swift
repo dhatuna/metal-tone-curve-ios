@@ -21,6 +21,10 @@ struct CurveCanvas: View {
             let side = min(geo.size.width, geo.size.height)
             ZStack {
                 background(side: side)
+                    .contentShape(Rectangle())
+                    .onTapGesture(coordinateSpace: .named(coordinateSpace)) { location in
+                        addPoint(at: location, side: side)
+                    }
                 referenceDiagonal(side: side)
                 curvePath(side: side)
                 handles(side: side)
@@ -81,7 +85,22 @@ struct CurveCanvas: View {
                 .frame(width: handleSize, height: handleSize)
                 .position(pointInCanvas(input: point.input, output: point.output, side: side))
                 .gesture(dragGesture(for: point.id, side: side))
+                .onTapGesture(count: 2) {
+                    deletePoint(id: point.id)
+                }
         }
+    }
+
+    private func addPoint(at location: CGPoint, side: CGFloat) {
+        let input = max(0, min(1, Double(location.x / side)))
+        let output = max(0, min(1, 1 - Double(location.y / side)))
+        curve.points.append(ControlPoint(input: input, output: output))
+    }
+
+    private func deletePoint(id: UUID) {
+        guard let idx = curve.points.firstIndex(where: { $0.id == id }) else { return }
+        if curve.points[idx].isEndpoint { return }
+        curve.points.remove(at: idx)
     }
 
     private func dragGesture(for id: UUID, side: CGFloat) -> some Gesture {
